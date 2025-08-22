@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <link rel="canonical" href="http://localhost:5000" />
+  <meta name="description" content="Sign in to Code Asthram to start your coding adventures on Arduino, ESP8266, ESP32, and more." />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <link rel="icon" type="image/png" href="/assets/images/logo/favicon.png" />
+  <link rel="preload" as="image" href="/assets/images/logo/code-asthram.png" fetchpriority="high" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/login.css" />
+  <script src="/assets/js/lucide.min.js"></script>
+  <script src="/assets/js/lottie.min.js"></script>
+  <script src="/assets/js/lottie-player.js"></script>
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-visual">
+        <img src="/assets/images/logo/code-asthram.png" alt="Code Asthram Logo" class="logo" />
+        <div id="robotLottie" class="robot-animation"></div>
+      </div>
+      <div class="login-form-container">
+        <h2>Hey Kiddo!
+        </h2>
+        <p class="subtext">Log in to explore fun coding adventures!</p>
+        <form id="login-form">
+          <div class="form-group">
+            <label for="username">Username or Email</label>
+            <div class="input-icon">
+              <span class="lucide input-inside-icon" data-lucide="user"></span>
+              <input type="text" id="username" name="username" required placeholder="e.g. someone@example.com" autocomplete="username"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-icon">
+              <span class="lucide input-inside-icon" data-lucide="lock"></span>
+              <input type="password" id="password" name="password" required placeholder="**********" autocomplete="current-password"/>
+              <span id="togglePassword" class="toggle-password" aria-label="Show password" role="button" tabindex="0">
+                <i id="eyeOpen" class="lucide" data-lucide="eye"></i>
+                <i id="eyeClosed" class="lucide" data-lucide="eye-off" style="display:none"></i>
+              </span>
+            </div>
+          </div>
+          <div id="errorMessage" class="message error hidden">
+            <lottie-player src="/assets/images/lottie/error.json" background="transparent" speed="1" loop="false" style="width: 80px; height: 80px;" autoplay></lottie-player>
+            <p>Oops! Try again.</p>
+          </div>
+          <div id="successAnimation" class="message success hidden">
+            <lottie-player id="successLottie" src="/assets/images/lottie/success.json" background="transparent" speed="1" loop="false" style="width: 100px; height: 100px;"></lottie-player>
+            <p>Hooray! You're in!</p>
+          </div>
+          <button type="submit" id="loginButton" class="login-button">
+            Start Coding <span class="lucide" data-lucide="rocket"></span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <footer class="footer">
+    <p class="brand">A TARCIN PRODUCT</p>
+    <p class="tagline">Learn. Play. Code.</p>
+    <p class="copyright">© 2025 Code Asthram. All rights reserved. Go build something awesome!</p>
+    <div class="links">
+  <a href="https://tarcin.in" target="_blank" title="Website">
+    <i data-lucide="globe"></i>
+  </a>
+  <a href="mailto:contact@tarcin.in" title="Contact Us">
+    <i data-lucide="mail"></i>
+  </a>
+  <a href="https://www.instagram.com/tarcin_robotic" target="_blank" title="Instagram">
+    <i data-lucide="instagram"></i>
+  </a>
+</div>
+<div id="logoutToast" class="toast hidden" role="status" aria-live="polite">
+  <i id="toastIcon" class="lucide" data-lucide="alert-triangle"></i>
+  <p id="logoutToastMessage" style="margin:0"></p>
+  <button id="toastClose" class="toast-close" type="button" aria-label="Close">×</button>
+</div>
+  </footer>
+  <script>
+      document.addEventListener("DOMContentLoaded", () => {
+          lucide.createIcons();
+      });
+  </script>
+  <script src="/assets/js/login.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const params = new URLSearchParams(window.location.search);
+  const toast = document.getElementById("logoutToast");
+  const toastMsg = document.getElementById("logoutToastMessage");
+  const toastIconHost = document.getElementById("toastIcon");
+  const toastClose = document.getElementById("toastClose");
+  let message = null;
+  let icon = "alert-triangle";
+  if (params.get("timeout") === "true") {
+    message = "You were logged out due to inactivity.";
+    icon = "alert-triangle";
+  } else if (params.get("force_logout") === "true") {
+    message = "You were logged out because your account was used elsewhere.";
+    icon = "ban";
+  } else if (params.get("manual") === "true") {
+    message = "You have been logged out successfully.";
+    icon = "check-circle";
+  }
+  if (!message || !toast) return;
+  // Set content
+  toastMsg.textContent = message;
+  if (toastIconHost) toastIconHost.setAttribute("data-lucide", icon);
+  // (Re)render Lucide after changing data-lucide
+  if (window.lucide && typeof lucide.createIcons === "function") {
+    lucide.createIcons();
+  }
+  const hide = () => {
+    toast.classList.add("hide");
+    setTimeout(() => {
+      toast.classList.add("hidden");
+      toast.classList.remove("show", "hide");
+    }, 300);
+  };
+  // Show + auto-hide
+  toast.classList.remove("hidden");
+  toast.classList.add("show");
+  const autoTimer = setTimeout(hide, 4000);
+  // Close button (defensive: guard null and stop the auto timer)
+  if (toastClose) {
+    toastClose.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      clearTimeout(autoTimer);
+      hide();
+    });
+  }
+  // Clean query params
+  window.history.replaceState({}, document.title, window.location.pathname);
+});
+</script>
+</body>
+</html>
